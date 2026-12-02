@@ -10,6 +10,7 @@ import {
 } from './license-state';
 import type CrispBasePlugin from './main';
 import { withLicense, withoutLicense } from './plugin-data';
+import { t } from './i18n';
 
 export class CrispBaseSettingTab extends PluginSettingTab {
 	private code = '';
@@ -25,22 +26,22 @@ export class CrispBaseSettingTab extends PluginSettingTab {
 		containerEl
 			.createDiv({ cls: 'crisp-brand-header' })
 			.createEl('h2', { text: 'Crisp Base' });
-		containerEl.createEl('p', { text: '换个视图，管好笔记', cls: 'crisp-brand-slogan' });
+		containerEl.createEl('p', { text: t('换个视图，管好笔记', 'Switch the view, manage your notes'), cls: 'crisp-brand-slogan' });
 		this.renderAbout();
 
 		if (isLicensed()) {
 			const payload = licensePayload();
 			new Setting(containerEl)
-				.setName('状态')
+				.setName(t('状态', 'License status'))
 				.setDesc(
-					`已激活 · ${payload?.product ?? ''}${
+					`${t('已激活', 'Activated')} · ${payload?.product ?? ''}${
 						payload?.expiresAt
-							? ` · 到期 ${String(payload.expiresAt).split('T')[0]}`
+							? ` · ${t('到期', 'Expires')} ${String(payload.expiresAt).split('T')[0]}`
 							: ''
 					}`,
 				)
 				.addButton((button) =>
-					button.setButtonText('清除激活').onClick(() => {
+					button.setButtonText(t('清除激活', 'Deactivate')).onClick(() => {
 						clearLicense();
 						void this.plugin.updatePluginData(withoutLicense);
 						notifyLicenseChanged();
@@ -51,8 +52,8 @@ export class CrispBaseSettingTab extends PluginSettingTab {
 		}
 
 		new Setting(containerEl)
-			.setName('激活码')
-			.setDesc('格式为 payload.signature；支持 Crisp Suite / Crisp Base 授权')
+			.setName(t('激活码', 'License key'))
+			.setDesc(t('格式为 payload.signature；支持 Crisp Suite / Crisp Base 授权', 'Format: payload.signature. Crisp Suite and Crisp Base licenses are supported.'))
 			.addText((text) =>
 				text
 					.setPlaceholder('xxxx.xxxx')
@@ -63,7 +64,7 @@ export class CrispBaseSettingTab extends PluginSettingTab {
 			)
 			.addButton((button) => {
 				button
-					.setButtonText(this.busy ? '验证中…' : '激活')
+					.setButtonText(this.busy ? t('验证中…', 'Verifying…') : t('激活', 'Activate'))
 					.setDisabled(this.busy);
 				button.onClick(async () => {
 					this.busy = true;
@@ -75,10 +76,10 @@ export class CrispBaseSettingTab extends PluginSettingTab {
 						await this.plugin.updatePluginData((data) =>
 							withLicense(data, code, Date.now()),
 						);
-						new Notice('Crisp Base 已激活');
+						new Notice(t('Crisp Base 已激活', 'Crisp Base activated'));
 						notifyLicenseChanged();
 					} else {
-						new Notice(`激活失败：${result.reason ?? '未知错误'}`);
+						new Notice(t(`激活失败：${result.reason ?? '未知错误'}`, `Activation failed: ${result.reason ?? 'unknown error'}`));
 					}
 					this.busy = false;
 					this.display();
@@ -91,17 +92,17 @@ export class CrispBaseSettingTab extends PluginSettingTab {
 		const about = containerEl.createDiv({ cls: 'cb-about' });
 		about.createEl('h3', {
 			cls: 'cb-about-title',
-			text: '关于 Crisp Base',
+			text: t('关于 Crisp Base', 'About Crisp Base'),
 		});
 		about.createEl('p', {
 			cls: 'cb-about-description',
-			text: 'Notion-like 数据库视图套件（看板 / 日历 / 时间线 / 关联 / 画廊）。',
+			text: t('Notion-like 数据库视图套件（看板 / 日历 / 时间线 / 关联 / 画廊）。', 'Notion-like database views: board, calendar, timeline, relations and gallery.'),
 		});
 		const author = about.createEl('p', { cls: 'cb-about-author' });
-		author.createSpan({ text: '作者：' });
+		author.createSpan({ text: t('作者：', 'Author: ') });
 		author.createEl('a', {
 			cls: 'cb-about-author-link',
-			text: '小红书 letschips',
+			text: t('小红书 letschips', 'letschips on Xiaohongshu'),
 			attr: {
 				href: 'https://xhslink.cn/m/3MwtKu4822b',
 				target: '_blank',

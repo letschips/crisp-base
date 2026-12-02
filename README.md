@@ -4,6 +4,10 @@
 
 ![Screenshot](assets/screenshot.png)
 
+## 0.5.0
+
+- 新增：英文界面。Obsidian 设为中文以外的语言时，插件自动显示英文。
+
 ## 0.4.1
 
 - 修复：Crisp Pulse 停用时继承不到它的授权码。

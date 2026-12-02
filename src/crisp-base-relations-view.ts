@@ -19,6 +19,7 @@ import {
 	renderLicenseBanner,
 	requireLicense,
 } from './license-state';
+import { t } from './i18n';
 
 export const CRISP_BASE_RELATIONS_VIEW_TYPE = 'crisp-base-relations';
 
@@ -106,7 +107,7 @@ export class CrispBaseRelationsView extends BasesView implements HoverParent {
 			const empty = this.containerEl.createDiv({ cls: 'lb-empty' });
 			empty.createDiv({
 				cls: 'lb-empty-hint',
-				text: '没有找到关联。请在笔记间添加双链，或在视图设置中选择“链接属性”。',
+				text: t('没有找到关联。请在笔记间添加双链，或在视图设置中选择“链接属性”。', 'No relations found. Add wikilinks between notes, or choose a link property in the view settings.'),
 			});
 			return;
 		}
@@ -115,9 +116,9 @@ export class CrispBaseRelationsView extends BasesView implements HoverParent {
 		const table = content.createDiv({ cls: 'cc-rel-table' });
 
 		const header = table.createDiv({ cls: 'cc-rel-row cc-rel-header' });
-		header.createDiv({ cls: 'cc-rel-note', text: '笔记' });
-		header.createDiv({ cls: 'cc-rel-cell', text: '传出' });
-		header.createDiv({ cls: 'cc-rel-cell', text: '传入' });
+		header.createDiv({ cls: 'cc-rel-note', text: t('笔记', 'Note') });
+		header.createDiv({ cls: 'cc-rel-cell', text: t('传出', 'Outgoing') });
+		header.createDiv({ cls: 'cc-rel-cell', text: t('传入', 'Incoming') });
 
 		for (const row of visibleRows) {
 			const rowEl = table.createDiv({ cls: 'cc-rel-row' });
@@ -180,7 +181,7 @@ export class CrispBaseRelationsView extends BasesView implements HoverParent {
 		});
 		const newNoteButton = toolbar.createEl('button', { cls: 'lb-button' });
 		setIcon(newNoteButton, 'plus');
-		newNoteButton.createSpan({ text: '新建笔记' });
+		newNoteButton.createSpan({ text: t('新建笔记', 'New note') });
 		newNoteButton.addEventListener('click', () => {
 			this.createNote();
 		});

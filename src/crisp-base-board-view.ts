@@ -24,6 +24,7 @@ import {
 	renderLicenseBanner,
 	requireLicense,
 } from './license-state';
+import { t } from './i18n';
 
 export const CRISP_BASE_BOARD_VIEW_TYPE = 'crisp-base-board';
 
@@ -73,7 +74,7 @@ export class CrispBaseBoardView extends BasesView implements HoverParent {
 
 		const columns = new Map<string, BasesEntry[]>();
 		for (const entry of entries) {
-			const label = groupBy ? this.entryLabel(entry, groupBy) : '全部笔记';
+			const label = groupBy ? this.entryLabel(entry, groupBy) : t('全部笔记', 'All notes');
 			const list = columns.get(label) ?? [];
 			list.push(entry);
 			columns.set(label, list);
@@ -132,10 +133,10 @@ export class CrispBaseBoardView extends BasesView implements HoverParent {
 	private renderToolbar(): void {
 		const toolbar = this.containerEl.createDiv({ cls: 'lb-toolbar' });
 		const title = toolbar.createDiv({ cls: 'lb-toolbar-title' });
-		title.setText(this.config.name || 'Crisp Base 看板');
+		title.setText(this.config.name || t('Crisp Base 看板', 'Crisp Base Board'));
 		const newNoteButton = toolbar.createEl('button', { cls: 'lb-button' });
 		setIcon(newNoteButton, 'plus');
-		newNoteButton.createSpan({ text: '新建笔记' });
+		newNoteButton.createSpan({ text: t('新建笔记', 'New note') });
 		newNoteButton.addEventListener('click', () => {
 			this.createNote();
 		});
@@ -143,10 +144,10 @@ export class CrispBaseBoardView extends BasesView implements HoverParent {
 
 	private renderEmptyBoard(board: HTMLElement): void {
 		const empty = board.createDiv({ cls: 'lb-empty' });
-		empty.createDiv({ text: '当前 Base 还没有匹配的笔记。', cls: 'lb-empty-hint' });
+		empty.createDiv({ text: t('当前 Base 还没有匹配的笔记。', 'No notes match this Base yet.'), cls: 'lb-empty-hint' });
 		const button = empty.createEl('button', { cls: 'lb-button' });
 		setIcon(button, 'plus');
-		button.createSpan({ text: '创建笔记' });
+		button.createSpan({ text: t('创建笔记', 'Create note') });
 		button.addEventListener('click', () => {
 			this.createNote();
 		});
@@ -166,7 +167,7 @@ export class CrispBaseBoardView extends BasesView implements HoverParent {
 		if (entries.length > limit) {
 			const more = cards.createDiv({
 				cls: 'lb-column-more',
-				text: `另有 ${entries.length - limit} 张`,
+				text: t(`另有 ${entries.length - limit} 张`, `${entries.length - limit} more`),
 			});
 			more.addEventListener('click', () => {
 				this.config.set('board.cardLimit', limit + Math.max(100, limit));
@@ -205,10 +206,10 @@ export class CrispBaseBoardView extends BasesView implements HoverParent {
 		header.createDiv({ cls: 'lb-column-dot' });
 		header.createDiv({
 			cls: 'lb-column-title',
-			text: label === 'No value' ? '无值' : label,
+			text: label === 'No value' ? t('无值', 'No value') : label,
 		});
 		header.createDiv({ cls: 'lb-column-count', text: String(count) });
-		const addButton = header.createDiv({ cls: 'lb-column-add', attr: { 'aria-label': '在此列新建' } });
+		const addButton = header.createDiv({ cls: 'lb-column-add', attr: { 'aria-label': t('在此列新建', 'New note in this column') } });
 		setIcon(addButton, 'plus');
 		addButton.addEventListener('click', () => {
 			this.createNoteInColumn(groupBy, label);
@@ -229,7 +230,7 @@ export class CrispBaseBoardView extends BasesView implements HoverParent {
 	): void {
 		const row = cards.createDiv({ cls: 'lb-column-new' });
 		setIcon(row.createSpan({ cls: 'lb-column-new-icon' }), 'plus');
-		row.createSpan({ text: '新建' });
+		row.createSpan({ text: t('新建', 'New') });
 		row.addEventListener('click', () => {
 			this.createNoteInColumn(groupBy, label);
 		});
@@ -364,7 +365,7 @@ export class CrispBaseBoardView extends BasesView implements HoverParent {
 
 		menu.addItem((item) =>
 			item
-				.setTitle('打开笔记')
+				.setTitle(t('打开笔记', 'Open note'))
 				.setIcon('file-text')
 				.onClick(() => {
 					void this.app.workspace.openLinkText(entry.file.path, '');
@@ -378,7 +379,7 @@ export class CrispBaseBoardView extends BasesView implements HoverParent {
 				if (label === 'No value') continue;
 				menu.addItem((item) =>
 					item
-						.setTitle(`移动到“${label}”`)
+						.setTitle(t(`移动到“${label}”`, `Move to "${label}"`))
 						.setChecked(label === current)
 						.onClick(() => {
 							void this.setNoteProperty(entry.file, groupBy, label);
@@ -387,7 +388,7 @@ export class CrispBaseBoardView extends BasesView implements HoverParent {
 			}
 			menu.addItem((item) =>
 				item
-					.setTitle('清除分组值')
+					.setTitle(t('清除分组值', 'Clear group value'))
 					.setIcon('eraser')
 					.onClick(() => {
 						void this.setNoteProperty(entry.file, groupBy, null);
@@ -512,7 +513,7 @@ export class CrispBaseBoardView extends BasesView implements HoverParent {
 		const file =
 			this.app.metadataCache.getFirstLinkpathDest(path, '') ?? this.app.vault.getFileByPath(path);
 		if (!(file instanceof TFile)) {
-			new Notice(`Crisp Base：找不到模板「${path}」，已按空白笔记新建。`);
+			new Notice(t(`Crisp Base：找不到模板「${path}」，已按空白笔记新建。`, `Crisp Base: template "${path}" not found. Created a blank note instead.`));
 			return null;
 		}
 		const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter as

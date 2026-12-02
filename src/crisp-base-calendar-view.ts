@@ -18,11 +18,14 @@ import {
 	renderLicenseBanner,
 	requireLicense,
 } from './license-state';
+import { t } from './i18n';
 
 export const CRISP_BASE_CALENDAR_VIEW_TYPE = 'crisp-base-calendar';
 
-const WEEKDAY_LABELS_SUNDAY = ['日', '一', '二', '三', '四', '五', '六'];
-const WEEKDAY_LABELS_MONDAY = ['一', '二', '三', '四', '五', '六', '日'];
+const MONTH_NAMES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+const WEEKDAY_LABELS_SUNDAY = [t('日', 'Sun'), t('一', 'Mon'), t('二', 'Tue'), t('三', 'Wed'), t('四', 'Thu'), t('五', 'Fri'), t('六', 'Sat')];
+const WEEKDAY_LABELS_MONDAY = [t('一', 'Mon'), t('二', 'Tue'), t('三', 'Wed'), t('四', 'Thu'), t('五', 'Fri'), t('六', 'Sat'), t('日', 'Sun')];
 
 export class CrispBaseCalendarView extends BasesView implements HoverParent {
 	readonly type = CRISP_BASE_CALENDAR_VIEW_TYPE;
@@ -73,7 +76,7 @@ export class CrispBaseCalendarView extends BasesView implements HoverParent {
 		if (!dateProperty) {
 			this.renderToolbar(dateProperty);
 			this.renderHint(
-				'请先在视图设置中选择“日期属性”，再在日历中显示或新建笔记。',
+				t('请先在视图设置中选择“日期属性”，再在日历中显示或新建笔记。', 'Choose a date property in the view settings to show or create notes on the calendar.'),
 			);
 			return;
 		}
@@ -166,7 +169,7 @@ export class CrispBaseCalendarView extends BasesView implements HoverParent {
 
 		const label = toolbar.createDiv({
 			cls: 'cc-month-label',
-			text: `${this.cursorYear} 年 ${this.cursorMonth + 1} 月`,
+			text: t(`${this.cursorYear} 年 ${this.cursorMonth + 1} 月`, `${MONTH_NAMES_EN[this.cursorMonth]} ${this.cursorYear}`),
 		});
 		label.addEventListener('click', () => {
 			const now = new Date();
@@ -183,7 +186,7 @@ export class CrispBaseCalendarView extends BasesView implements HoverParent {
 
 		const todayButton = toolbar.createEl('button', {
 			cls: 'lb-button',
-			text: '今天',
+			text: t('今天', 'Today'),
 		});
 		todayButton.addEventListener('click', () => {
 			const now = new Date();
@@ -194,7 +197,7 @@ export class CrispBaseCalendarView extends BasesView implements HoverParent {
 
 		const newNoteButton = toolbar.createEl('button', { cls: 'lb-button' });
 		setIcon(newNoteButton, 'plus');
-		newNoteButton.createSpan({ text: '新建笔记' });
+		newNoteButton.createSpan({ text: t('新建笔记', 'New note') });
 		newNoteButton.addEventListener('click', () => {
 			this.createNote();
 		});
@@ -203,7 +206,7 @@ export class CrispBaseCalendarView extends BasesView implements HoverParent {
 			toolbar.createDiv({
 				cls: 'cc-date-prop',
 				text: this.config.getDisplayName(dateProperty),
-				attr: { title: '日历日期属性' },
+				attr: { title: t('日历日期属性', 'Calendar date property') },
 			});
 		}
 	}

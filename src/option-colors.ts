@@ -1,5 +1,6 @@
 import type { App, Component, EventRef } from 'obsidian';
 import { accentFor } from './accents';
+import { t } from './i18n';
 
 // Option colors are keyed by property name and shared by every base in the vault, the same way
 // Obsidian shares property types. Unset options keep the hashed accent they always had.
@@ -9,15 +10,15 @@ export type OptionColor = (typeof OPTION_COLORS)[number];
 export type OptionColorMap = Record<string, Record<string, OptionColor>>;
 
 export const OPTION_COLOR_LABELS: Record<OptionColor, string> = {
-	gray: '灰',
-	red: '红',
-	orange: '橙',
-	yellow: '黄',
-	green: '绿',
-	cyan: '青',
-	blue: '蓝',
-	purple: '紫',
-	pink: '粉',
+	gray: t('灰', 'Gray'),
+	red: t('红', 'Red'),
+	orange: t('橙', 'Orange'),
+	yellow: t('黄', 'Yellow'),
+	green: t('绿', 'Green'),
+	cyan: t('青', 'Cyan'),
+	blue: t('蓝', 'Blue'),
+	purple: t('紫', 'Purple'),
+	pink: t('粉', 'Pink'),
 };
 
 function isOptionColor(value: unknown): value is OptionColor {

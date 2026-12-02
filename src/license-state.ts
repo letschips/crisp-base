@@ -2,6 +2,7 @@ import type { App, Component, EventRef} from 'obsidian';
 import { Notice } from 'obsidian';
 import { setIcon } from 'obsidian';
 import type { LicensePayload } from './license';
+import { t } from './i18n';
 
 interface LicenseState {
 	valid: boolean;
@@ -44,7 +45,7 @@ export function licensePayload(): LicensePayload | undefined {
 
 export function requireLicense(): boolean {
 	if (active()) return true;
-	new Notice('Crisp Base 未激活：请在 设置 → Crisp Base 输入激活码。');
+	new Notice(t('Crisp Base 未激活：请在 设置 → Crisp Base 输入激活码。', 'Crisp Base: not activated. Enter your license key in Settings → Crisp Base.'));
 	return false;
 }
 
@@ -73,6 +74,6 @@ export function renderLicenseBanner(containerEl: HTMLElement): void {
 	const icon = banner.createDiv({ cls: 'cb-license-banner-icon' });
 	setIcon(icon, 'lock');
 	banner.createSpan({
-		text: 'Crisp Base 未激活 — 请在 设置 → Crisp Base 输入激活码',
+		text: t('Crisp Base 未激活 — 请在 设置 → Crisp Base 输入激活码', 'Crisp Base is not activated. Enter your license key in Settings → Crisp Base.'),
 	});
 }

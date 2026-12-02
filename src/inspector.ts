@@ -36,6 +36,7 @@ import {
 } from './property-types';
 import { FocusMemory } from './focus-memory';
 import { stripFrontmatter } from './template-utils';
+import { t } from './i18n';
 
 export interface InspectorOptions {
 	app: App;
@@ -52,13 +53,13 @@ export interface InspectorOptions {
 }
 
 const KIND_LABELS: Record<PropertyKind, string> = {
-	text: '文本',
-	number: '数字',
-	checkbox: '勾选',
-	date: '日期',
-	datetime: '日期时间',
-	list: '列表',
-	tags: '标签',
+	text: t('文本', 'Text'),
+	number: t('数字', 'Number'),
+	checkbox: t('勾选', 'Checkbox'),
+	date: t('日期', 'Date'),
+	datetime: t('日期时间', 'Date & time'),
+	list: t('列表', 'List'),
+	tags: t('标签', 'Tags'),
 };
 
 const PREVIEW_LIMIT = 20000;
@@ -120,7 +121,7 @@ export function renderPropertyInspector(
 
 	if (entry.file.extension !== 'md') {
 		// Only Markdown notes have frontmatter; anything else would accept edits that are never saved.
-		fields.createDiv({ cls: 'lb-inspector-hint', text: '这不是 Markdown 笔记，没有可编辑的属性。' });
+		fields.createDiv({ cls: 'lb-inspector-hint', text: t('这不是 Markdown 笔记，没有可编辑的属性。', "This isn't a Markdown note, so it has no editable properties.") });
 		renderActions(inspector, app, entry.file);
 		return;
 	}
@@ -159,7 +160,7 @@ export function renderPropertyInspector(
 		rendered++;
 	}
 	if (rendered === 0 && groupByName === null) {
-		fields.createDiv({ cls: 'lb-inspector-hint', text: '这篇笔记还没有属性。' });
+		fields.createDiv({ cls: 'lb-inspector-hint', text: t('这篇笔记还没有属性。', 'This note has no properties yet.') });
 	}
 
 	renderPreview(inspector, app, host, entry.file);
@@ -172,14 +173,14 @@ function renderActions(inspector: HTMLElement, app: App, file: TFile): void {
 	const actions = inspector.createDiv({ cls: 'lb-inspector-actions' });
 	const openButton = actions.createEl('button', { cls: 'lb-button' });
 	setIcon(openButton, 'external-link');
-	openButton.createSpan({ text: '打开笔记' });
+	openButton.createSpan({ text: t('打开笔记', 'Open note') });
 	openButton.addEventListener('click', () => {
 		void app.workspace.openLinkText(file.path, '');
 	});
 	if (!Platform.isPhone) {
 		const splitButton = actions.createEl('button', { cls: 'lb-button' });
 		setIcon(splitButton, 'columns-2');
-		splitButton.createSpan({ text: '在右侧分栏打开' });
+		splitButton.createSpan({ text: t('在右侧分栏打开', 'Open in split to the right') });
 		splitButton.addEventListener('click', () => {
 			void app.workspace.openLinkText(file.path, '', 'split');
 		});
@@ -288,7 +289,7 @@ function renderField(fields: HTMLElement, ctx: FieldContext, key: string, value:
 		control.createDiv({ cls: 'lb-field-raw', text: formatRaw(value) });
 		control.createDiv({
 			cls: 'lb-field-warning',
-			text: `值和属性类型「${KIND_LABELS[kind]}」不符，请在笔记里修改。`,
+			text: t(`值和属性类型「${KIND_LABELS[kind]}」不符，请在笔记里修改。`, `The value doesn't match the property type "${KIND_LABELS[kind]}". Edit it in the note.`),
 		});
 		return;
 	}
@@ -318,7 +319,7 @@ function renderField(fields: HTMLElement, ctx: FieldContext, key: string, value:
 		case 'number': {
 			const input = control.createEl('input', { type: 'number' });
 			input.value = typeof value === 'number' ? String(value) : '';
-			input.placeholder = '空';
+			input.placeholder = t('空', 'Empty');
 			input.addEventListener('change', () => {
 				const parsed = parseNumberInput(input.value);
 				if (parsed !== undefined) void writeProperty(ctx, key, parsed);
@@ -341,7 +342,7 @@ function renderField(fields: HTMLElement, ctx: FieldContext, key: string, value:
 		case 'text': {
 			const input = control.createEl('input', { type: 'text' });
 			input.value = value === null || value === undefined ? '' : String(value as string | number);
-			input.placeholder = '空';
+			input.placeholder = t('空', 'Empty');
 			input.addEventListener('change', () => {
 				void writeProperty(ctx, key, input.value === '' ? null : input.value);
 			});
@@ -362,7 +363,7 @@ function renderListEditor(
 		const pill = box.createDiv({ cls: 'lb-pill' });
 		applyOptionColor(pill, key, item);
 		pill.createSpan({ text: kind === 'tags' ? `#${item}` : item });
-		const remove = pill.createSpan({ cls: 'lb-pill-remove', attr: { 'aria-label': `移除 ${item}` } });
+		const remove = pill.createSpan({ cls: 'lb-pill-remove', attr: { 'aria-label': t(`移除 ${item}`, `Remove ${item}`) } });
 		setIcon(remove, 'x');
 		remove.addEventListener('click', () => {
 			void writeProperty(ctx, key, normalizeListItems(kind, items.filter((other) => other !== item)));
@@ -371,7 +372,7 @@ function renderListEditor(
 
 	const listId = `lb-suggest-${Math.random().toString(36).slice(2)}`;
 	const input = box.createEl('input', { type: 'text', attr: { list: listId } });
-	input.placeholder = items.length === 0 ? '空' : '添加…';
+	input.placeholder = items.length === 0 ? t('空', 'Empty') : t('添加…', 'Add…');
 	const datalist = box.createEl('datalist', { attr: { id: listId } });
 	for (const suggestion of collectValues(ctx, key)) {
 		if (!items.includes(suggestion)) datalist.createEl('option', { value: suggestion });
@@ -414,7 +415,7 @@ function renderSelectField(
 		const pill = trigger.createDiv({ cls: 'lb-pill', text: current });
 		applyOptionColor(pill, key, current);
 	} else {
-		trigger.createDiv({ cls: 'lb-select-empty', text: '无值' });
+		trigger.createDiv({ cls: 'lb-select-empty', text: t('无值', 'No value') });
 	}
 	const chevron = trigger.createDiv({ cls: 'lb-select-chevron' });
 	setIcon(chevron, 'chevron-down');
@@ -441,7 +442,7 @@ function renderSelectField(
 		row.addEventListener('click', () => {
 			void writeProperty(ctx, key, value);
 		});
-		const colorButton = row.createDiv({ cls: 'lb-select-color', attr: { 'aria-label': '选项颜色' } });
+		const colorButton = row.createDiv({ cls: 'lb-select-color', attr: { 'aria-label': t('选项颜色', 'Option color') } });
 		setIcon(colorButton, 'palette');
 		colorButton.addEventListener('click', (event: MouseEvent) => {
 			event.stopPropagation();
@@ -449,7 +450,7 @@ function renderSelectField(
 		});
 	}
 	if (current) {
-		const clear = panel.createDiv({ cls: 'lb-select-option lb-select-clear', text: '清除' });
+		const clear = panel.createDiv({ cls: 'lb-select-option lb-select-clear', text: t('清除', 'Clear') });
 		clear.addEventListener('click', () => {
 			void writeProperty(ctx, key, null);
 		});
@@ -470,7 +471,7 @@ export function showOptionColorMenu(event: MouseEvent, property: string, value: 
 	menu.addSeparator();
 	menu.addItem((item) =>
 		item
-			.setTitle('默认颜色')
+			.setTitle(t('默认颜色', 'Default color'))
 			.setChecked(current === null)
 			.onClick(() => setColor(property, value, null)),
 	);
@@ -524,7 +525,7 @@ async function writeProperty(ctx: FieldContext, name: string, value: unknown): P
 
 function renderPreview(inspector: HTMLElement, app: App, host: Component, file: TFile): void {
 	const section = inspector.createDiv({ cls: 'lb-preview' });
-	section.createDiv({ cls: 'lb-preview-label', text: '正文' });
+	section.createDiv({ cls: 'lb-preview-label', text: t('正文', 'Content') });
 	liveSection.set(host, section);
 
 	const cached = previewCache.get(host);
@@ -576,12 +577,12 @@ async function mountPreview(
 		return;
 	}
 	if (body === '') {
-		el.createDiv({ cls: 'lb-inspector-hint', text: '正文为空。' });
+		el.createDiv({ cls: 'lb-inspector-hint', text: t('正文为空。', 'The note is empty.') });
 	} else {
 		const truncated = !full && body.length > PREVIEW_LIMIT;
 		await MarkdownRenderer.render(app, truncated ? body.slice(0, PREVIEW_LIMIT) : body, el, file.path, child);
 		if (truncated) {
-			const more = el.createEl('button', { cls: 'lb-button lb-preview-more', text: '显示全部' });
+			const more = el.createEl('button', { cls: 'lb-button lb-preview-more', text: t('显示全部', 'Show all') });
 			more.addEventListener('click', () => {
 				const parent = el.parentElement;
 				if (parent) void mountPreview(parent, app, host, file, true, body);

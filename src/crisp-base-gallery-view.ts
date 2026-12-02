@@ -22,6 +22,7 @@ import {
 	renderLicenseBanner,
 	requireLicense,
 } from './license-state';
+import { t } from './i18n';
 
 export const CRISP_BASE_GALLERY_VIEW_TYPE = 'crisp-base-gallery';
 
@@ -84,7 +85,7 @@ export class CrispBaseGalleryView extends BasesView implements HoverParent {
 			const empty = this.containerEl.createDiv({ cls: 'lb-empty' });
 			empty.createDiv({
 				cls: 'lb-empty-hint',
-				text: '当前 Base 还没有匹配的笔记。',
+				text: t('当前 Base 还没有匹配的笔记。', 'No notes match this Base yet.'),
 			});
 			return;
 		}
@@ -123,7 +124,7 @@ export class CrispBaseGalleryView extends BasesView implements HoverParent {
 		});
 		const newNoteButton = toolbar.createEl('button', { cls: 'lb-button' });
 		setIcon(newNoteButton, 'plus');
-		newNoteButton.createSpan({ text: '新建笔记' });
+		newNoteButton.createSpan({ text: t('新建笔记', 'New note') });
 		newNoteButton.addEventListener('click', () => {
 			this.createNote();
 		});

@@ -27,6 +27,7 @@ import {
 	CRISP_BASE_GALLERY_VIEW_TYPE,
 	CrispBaseGalleryView,
 } from './crisp-base-gallery-view';
+import { t } from './i18n';
 
 export default class CrispBasePlugin extends Plugin {
 
@@ -48,7 +49,7 @@ export default class CrispBasePlugin extends Plugin {
 		});
 		this.saveQueue = run.catch((error: unknown) => {
 			console.error('Crisp Base could not save data.json', error);
-			new Notice('Crisp Base 设置保存失败，请检查库文件夹是否可写。');
+			new Notice(t('Crisp Base 设置保存失败，请检查库文件夹是否可写。', "Crisp Base: couldn't save settings. Check that the vault folder is writable."));
 		});
 		return this.saveQueue;
 	}
@@ -77,30 +78,30 @@ export default class CrispBasePlugin extends Plugin {
 		if (raw !== undefined) return;
 		const result = await preserveUnreadableData(this.app.vault.adapter, `${this.manifest.dir}/data.json`);
 		if (result.state === 'preserved') {
-			new Notice(`Crisp Base 的设置文件无法读取，已备份为 ${result.backupPath.split('/').pop()} 并恢复默认设置。`, 12000);
+			new Notice(t(`Crisp Base 的设置文件无法读取，已备份为 ${result.backupPath.split('/').pop()} 并恢复默认设置。`, `Crisp Base: the settings file couldn't be read. It was backed up as ${result.backupPath.split('/').pop()} and defaults were restored.`), 12000);
 		} else if (result.state === 'failed') {
 			this.dataWriteBlocked = true;
 			console.error('Crisp Base could not back up unreadable data.json', result.error);
-			new Notice('Crisp Base 的设置文件无法读取，也无法备份。为保护原文件，本次运行不会保存设置。', 0);
+			new Notice(t('Crisp Base 的设置文件无法读取，也无法备份。为保护原文件，本次运行不会保存设置。', "Crisp Base: the settings file couldn't be read or backed up. To protect the original file, settings won't be saved in this session."), 0);
 		}
 	}
 	async onload() {
 		this.addSettingTab(new CrispBaseSettingTab(this.app, this));
 
 		const registered = this.registerBasesView(CRISP_BASE_BOARD_VIEW_TYPE, {
-			name: 'Crisp Base 看板',
+			name: t('Crisp Base 看板', 'Crisp Base Board'),
 			icon: 'kanban',
 			factory: (controller, containerEl) =>
 				new CrispBaseBoardView(controller, containerEl),
 			options: () => [
 				{
 					type: 'group',
-					displayName: '看板',
+					displayName: t('看板', 'Board'),
 					items: [
 						{
 							type: 'property',
 							key: 'board.groupBy',
-							displayName: '分组属性',
+							displayName: t('分组属性', 'Group by property'),
 							placeholder: 'status',
 							filter: (propertyId) => {
 								return parsePropertyId(propertyId).type === 'note';
@@ -109,13 +110,13 @@ export default class CrispBasePlugin extends Plugin {
 						{
 							type: 'multitext',
 							key: 'board.extraColumns',
-							displayName: '始终显示的分组',
+							displayName: t('始终显示的分组', 'Always show groups'),
 							default: [],
 						},
 						{
 							type: 'slider',
 							key: 'board.cardLimit',
-							displayName: '每列最多卡片数',
+							displayName: t('每列最多卡片数', 'Max cards per column'),
 							default: 200,
 							min: 20,
 							max: 2000,
@@ -124,14 +125,14 @@ export default class CrispBasePlugin extends Plugin {
 						{
 							type: 'multitext',
 							key: 'board.columnOrder',
-							displayName: '分组顺序',
+							displayName: t('分组顺序', 'Group order'),
 							default: [],
 						},
 						{
 							type: 'file',
 							key: 'board.template',
-							displayName: '新建模板（可选）',
-							placeholder: 'Templates/任务.md',
+							displayName: t('新建模板（可选）', 'New note template (optional)'),
+							placeholder: t('Templates/任务.md', 'Templates/Task.md'),
 							filter: (file) => file.extension === 'md',
 						},
 					],
@@ -145,19 +146,19 @@ export default class CrispBasePlugin extends Plugin {
 		}
 
 		this.registerBasesView(CRISP_BASE_CALENDAR_VIEW_TYPE, {
-			name: 'Crisp Base 日历',
+			name: t('Crisp Base 日历', 'Crisp Base Calendar'),
 			icon: 'calendar',
 			factory: (controller, containerEl) =>
 				new CrispBaseCalendarView(controller, containerEl),
 			options: () => [
 				{
 					type: 'group',
-					displayName: '日历',
+					displayName: t('日历', 'Calendar'),
 					items: [
 						{
 							type: 'property',
 							key: 'calendar.dateProperty',
-							displayName: '日期属性',
+							displayName: t('日期属性', 'Date property'),
 							placeholder: 'due',
 							filter: (propertyId) =>
 								parsePropertyId(propertyId).type === 'note',
@@ -165,11 +166,11 @@ export default class CrispBasePlugin extends Plugin {
 						{
 							type: 'dropdown',
 							key: 'calendar.weekStart',
-							displayName: '每周起始日',
+							displayName: t('每周起始日', 'Week starts on'),
 							default: 'monday',
 							options: {
-								monday: '星期一',
-								sunday: '星期日',
+								monday: t('星期一', 'Monday'),
+								sunday: t('星期日', 'Sunday'),
 							},
 						},
 					],
@@ -178,19 +179,19 @@ export default class CrispBasePlugin extends Plugin {
 		});
 
 		this.registerBasesView(CRISP_BASE_TIMELINE_VIEW_TYPE, {
-			name: 'Crisp Base 时间线',
+			name: t('Crisp Base 时间线', 'Crisp Base Timeline'),
 			icon: 'calendar-range',
 			factory: (controller, containerEl) =>
 				new CrispBaseTimelineView(controller, containerEl),
 			options: () => [
 				{
 					type: 'group',
-					displayName: '时间线',
+					displayName: t('时间线', 'Timeline'),
 					items: [
 						{
 							type: 'property',
 							key: 'timeline.startDate',
-							displayName: '开始日期属性',
+							displayName: t('开始日期属性', 'Start date property'),
 							placeholder: 'start',
 							filter: (propertyId) =>
 								parsePropertyId(propertyId).type === 'note',
@@ -198,7 +199,7 @@ export default class CrispBasePlugin extends Plugin {
 						{
 							type: 'property',
 							key: 'timeline.endDate',
-							displayName: '结束日期属性（可选）',
+							displayName: t('结束日期属性（可选）', 'End date property (optional)'),
 							placeholder: 'end',
 							filter: (propertyId) =>
 								parsePropertyId(propertyId).type === 'note',
@@ -206,7 +207,7 @@ export default class CrispBasePlugin extends Plugin {
 						{
 							type: 'property',
 							key: 'timeline.groupBy',
-							displayName: '行分组属性',
+							displayName: t('行分组属性', 'Group rows by property'),
 							placeholder: 'status',
 							filter: (propertyId) =>
 								parsePropertyId(propertyId).type === 'note',
@@ -214,12 +215,12 @@ export default class CrispBasePlugin extends Plugin {
 						{
 							type: 'dropdown',
 							key: 'timeline.scale',
-							displayName: '缩放密度',
+							displayName: t('缩放密度', 'Zoom density'),
 							default: 'normal',
 							options: {
-								compact: '紧凑',
-								normal: '标准',
-								wide: '宽松',
+								compact: t('紧凑', 'Compact'),
+								normal: t('标准', 'Normal'),
+								wide: t('宽松', 'Wide'),
 							},
 						},
 					],
@@ -228,19 +229,19 @@ export default class CrispBasePlugin extends Plugin {
 		});
 
 		this.registerBasesView(CRISP_BASE_RELATIONS_VIEW_TYPE, {
-			name: 'Crisp Base 关联',
+			name: t('Crisp Base 关联', 'Crisp Base Relations'),
 			icon: 'share-2',
 			factory: (controller, containerEl) =>
 				new CrispBaseRelationsView(controller, containerEl),
 			options: () => [
 				{
 					type: 'group',
-					displayName: '关联',
+					displayName: t('关联', 'Relations'),
 					items: [
 						{
 							type: 'property',
 							key: 'relations.linkProperty',
-							displayName: '链接属性（可选）',
+							displayName: t('链接属性（可选）', 'Link property (optional)'),
 							placeholder: 'related',
 							filter: (propertyId) =>
 								parsePropertyId(propertyId).type === 'note',
@@ -248,7 +249,7 @@ export default class CrispBasePlugin extends Plugin {
 						{
 							type: 'property',
 							key: 'relations.groupBy',
-							displayName: '标签颜色属性',
+							displayName: t('标签颜色属性', 'Chip color property'),
 							placeholder: 'status',
 							filter: (propertyId) =>
 								parsePropertyId(propertyId).type === 'note',
@@ -256,13 +257,13 @@ export default class CrispBasePlugin extends Plugin {
 						{
 							type: 'toggle',
 							key: 'relations.showBacklinks',
-							displayName: '显示传入链接',
+							displayName: t('显示传入链接', 'Show incoming links'),
 							default: true,
 						},
 						{
 							type: 'toggle',
 							key: 'relations.onlyRelated',
-							displayName: '仅显示有关联的笔记',
+							displayName: t('仅显示有关联的笔记', 'Only show linked notes'),
 							default: true,
 						},
 					],
@@ -271,19 +272,19 @@ export default class CrispBasePlugin extends Plugin {
 		});
 
 		this.registerBasesView(CRISP_BASE_GALLERY_VIEW_TYPE, {
-			name: 'Crisp Base 画廊',
+			name: t('Crisp Base 画廊', 'Crisp Base Gallery'),
 			icon: 'layout-grid',
 			factory: (controller, containerEl) =>
 				new CrispBaseGalleryView(controller, containerEl),
 			options: () => [
 				{
 					type: 'group',
-					displayName: '画廊',
+					displayName: t('画廊', 'Gallery'),
 					items: [
 						{
 							type: 'property',
 							key: 'gallery.coverProperty',
-							displayName: '封面属性',
+							displayName: t('封面属性', 'Cover property'),
 							placeholder: 'cover',
 							filter: (propertyId) =>
 								parsePropertyId(propertyId).type === 'note',
@@ -291,7 +292,7 @@ export default class CrispBasePlugin extends Plugin {
 						{
 							type: 'toggle',
 							key: 'gallery.hideEmptyCover',
-							displayName: '隐藏无封面占位框',
+							displayName: t('隐藏无封面占位框', 'Hide empty cover placeholder'),
 							default: true,
 						},
 					],

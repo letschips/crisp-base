@@ -24,6 +24,7 @@ import {
 	extractISODate,
 	isoToDate,
 } from './dates';
+import { t } from './i18n';
 
 export const CRISP_BASE_TIMELINE_VIEW_TYPE = 'crisp-base-timeline';
 
@@ -84,7 +85,7 @@ export class CrispBaseTimelineView extends BasesView implements HoverParent {
 		const startProperty = this.resolveStartProperty();
 		if (!startProperty) {
 			this.renderHint(
-				'请先在视图设置中选择“开始日期属性”，再在时间线中显示笔记。',
+				t('请先在视图设置中选择“开始日期属性”，再在时间线中显示笔记。', 'Choose a start date property in the view settings to show notes on the timeline.'),
 			);
 			return;
 		}
@@ -116,9 +117,14 @@ export class CrispBaseTimelineView extends BasesView implements HoverParent {
 
 		if (items.length === 0) {
 			this.renderHint(
-				'没有找到有效的开始日期。请为“' +
-					this.config.getDisplayName(startProperty) +
-					'”属性补充日期，或改用其他属性。',
+				t(
+					'没有找到有效的开始日期。请为“' +
+						this.config.getDisplayName(startProperty) +
+						'”属性补充日期，或改用其他属性。',
+					'No valid start dates found. Add dates to the "' +
+						this.config.getDisplayName(startProperty) +
+						'" property, or pick another property.',
+				),
 			);
 			return;
 		}
@@ -139,10 +145,10 @@ export class CrispBaseTimelineView extends BasesView implements HoverParent {
 
 		const lanes = new Map<string, TimelineItem[]>();
 		for (const item of items) {
-			let label = '全部';
+			let label = t('全部', 'All');
 			if (groupBy) {
 				const value = item.entry.getValue(groupBy);
-				label = value && value.isTruthy() ? value.toString() : '无值';
+				label = value && value.isTruthy() ? value.toString() : t('无值', 'No value');
 			}
 			const list = lanes.get(label) ?? [];
 			list.push(item);
@@ -311,7 +317,7 @@ export class CrispBaseTimelineView extends BasesView implements HoverParent {
 		});
 		const newNoteButton = toolbar.createEl('button', { cls: 'lb-button' });
 		setIcon(newNoteButton, 'plus');
-		newNoteButton.createSpan({ text: '新建笔记' });
+		newNoteButton.createSpan({ text: t('新建笔记', 'New note') });
 		newNoteButton.addEventListener('click', () => {
 			this.createNote();
 		});
