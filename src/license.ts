@@ -215,9 +215,9 @@ export async function verifyLicense(
 					setTimeout(() => reject(new Error('Crisp license check timeout')), 2500),
 				),
 			]);
-			let cloudResult: { valid?: boolean; reason?: string; message?: string } | null = null;
+			let cloudResult: { valid?: boolean; reason?: string; reasonEn?: string; message?: string; messageEn?: string } | null = null;
 			try {
-				cloudResult = response.json as { valid?: boolean; reason?: string; message?: string };
+				cloudResult = response.json as { valid?: boolean; reason?: string; reasonEn?: string; message?: string; messageEn?: string };
 			} catch {
 				cloudResult = null;
 			}
@@ -231,13 +231,13 @@ export async function verifyLicense(
 			if (isAuthDenial) {
 				return {
 					valid: false,
-					reason: cloudResult?.reason || t('授权已被服务端拒绝或设备数已达上限', 'The license was rejected by the server, or the device limit has been reached'),
+					reason: t(cloudResult?.reason ?? "", cloudResult?.reasonEn ?? cloudResult?.reason ?? "") || t('授权已被服务端拒绝或设备数已达上限', 'The license was rejected by the server, or the device limit has been reached'),
 				};
 			}
 
 			// 2. 服务端明确批准（200 OK 且 valid: true）
 			if (response.status === 200 && cloudResult && cloudResult.valid === true) {
-				return { valid: true, payload, message: cloudResult.message ?? null };
+				return { valid: true, payload, message: (t(cloudResult.message ?? "", cloudResult.messageEn ?? cloudResult.message ?? "") || cloudResult.message) ?? null };
 			}
 
 			// 其余情况（404/408/429/5xx、网关 HTML 报错、JSON 异常等）均视为服务不可用，降级离线可用
