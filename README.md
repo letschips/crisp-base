@@ -90,24 +90,6 @@ views:
 
 Every option follows `<view>.<option>`: `board.groupBy`, `board.extraColumns`, `board.cardLimit`, `board.columnOrder`, `board.template`, `calendar.dateProperty`, `calendar.weekStart`, `timeline.startDate`, `timeline.endDate`, `timeline.groupBy`, `timeline.scale`, `relations.linkProperty`, `relations.groupBy`, `relations.showBacklinks`, `relations.onlyRelated`, `gallery.coverProperty`, `gallery.hideEmptyCover`. A nested map (`board:` → `groupBy:`) parses without an error, but the option is ignored and the view silently falls back to its automatic property detection.
 
-## Development
-
-```bash
-npm install
-npm run dev      # watch build
-npm run check    # tests + lint + type-check + build
-npm run deploy -- "<obsidian-vault-path>"
-npm run release  # build and zip runtime-only artifacts to ~/Desktop/crisp-base-release
-```
-
-## Architecture
-
-- Views register through `Plugin.registerBasesView` (`app/`-style composition: `src/crisp-base-*-view.ts`).
-- Data reads come from `BasesQueryResult` (`data`, `config`, `allProperties`); writes go through `fileManager.processFrontMatter`.
-- The inspector is shared across views (`src/inspector.ts`).
-- Styling is scoped CSS (`.lb-view` / `.cc-*`) — no Tailwind, no React.
-- License verification reuses the Crisp suite Ed25519 + online device-check protocol (`src/license.ts`).
-
 ## Known limitations
 
 - Not a relational database: relations are wikilink aggregations (`metadataCache.resolvedLinks`); backlink scans are O(n²) for large bases.
