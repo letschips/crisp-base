@@ -4,6 +4,10 @@
 
 ![Screenshot](assets/screenshot.png)
 
+## 0.6.0
+
+- 新增：繁体中文界面（Obsidian 设为繁體中文时自动显示）。
+
 ## 0.5.2
 
 - 优化：授权校验的内部改进。
