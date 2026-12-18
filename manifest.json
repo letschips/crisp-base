@@ -1,9 +1,9 @@
 {
   "id": "crisp-base",
   "name": "Crisp Base",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "minAppVersion": "1.10.2",
-  "description": "Notion-like database views for Obsidian Bases: board, calendar, timeline, relations, gallery and editable property inspector. Requires a Crisp suite license.",
+  "description": "Notion-like database views for Obsidian Bases: grid, board, calendar, timeline, relations, gallery and editable property inspector. Requires a Crisp suite license.",
   "author": "letschips",
   "authorUrl": "https://github.com/letschips",
   "isDesktopOnly": false

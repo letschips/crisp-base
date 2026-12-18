@@ -1,8 +1,15 @@
 # Crisp Base
 
-> Notion-like database views for [Obsidian](https://obsidian.md) Bases — board, calendar, timeline, relations and gallery, with an editable property inspector. Part of the Crisp plugin suite.
+> Notion-like database views for [Obsidian](https://obsidian.md) Bases — grid, board, calendar, timeline, relations and gallery, with an editable property inspector. Part of the Crisp plugin suite.
 
 ![Screenshot](assets/screenshot.png)
+
+## 0.7.0
+
+- 新增 Crisp Base 表格。可以直接编辑单元格、批量修改选区、撤销上次表格编辑，也可以汇总关联笔记的属性。
+- 画廊卡片菜单新增网站封面。桌面端可在本地截取网页首屏，预览后保存为库内静态图片，也可以手动导入本地图片。点击卡片上的 ↗ 打开来源网页。
+- 支持批量补齐或刷新封面，显示进度，可取消并重试失败项。默认跳过手动设置和来源未知的旧封面，网址变化时会提示。替换封面会保留旧图片。
+- 自动截图会在隔离会话中访问目标网站，无需截图服务或 API key。需要登录、验证或出现遮挡的页面建议手动选图。手机端可查看已同步的封面。
 
 ## 0.6.3
 
@@ -67,7 +74,8 @@
 - **Calendar** — month view driven by any date property, create notes on a day with the date pre-filled.
 - **Timeline** — Gantt-style bars from start/end date properties, lanes grouped by any property, today marker, zoom levels.
 - **Relations** — aggregate wikilinks and backlinks between the notes in a base; follow relations from chip to chip.
-- **Gallery** — cover-image grid (cover property or embedded images) with property chips.
+- **Grid** — edit cells and selections, undo the last grid edit and summarize properties of linked notes. Configure `grid.links`, `grid.value` and `grid.template` in the view.
+- **Gallery** — cover-image grid with property chips. Set `gallery.urlProperty` and `gallery.coverProperty` to the website and image fields. Desktop captures use an isolated local session and save static snapshots in `Crisp Base Covers/` under the default attachment folder or the folder set in `gallery.coverFolder`. Replacing a cover keeps the previous image.
 - **Inspector** — every view shares a right-side property panel with typed editors (date, datetime, number, checkbox, list / tags, colored select) and a read-only body preview, writing back to note frontmatter.
 - **Option colors** — pick a color per option value (right-click a column header, or from the inspector); colors are shared by property name across the vault.
 - **Filters, sort, formulas and summaries** come from the native Bases toolbar — Crisp Base is a rendering layer on top of Bases.
@@ -91,7 +99,7 @@ Download the latest `crisp-base-<version>.zip` from Releases, extract `main.js`,
 
 1. Activate the plugin in **Settings → Crisp Base**.
 2. Open (or create) a `.base` file — Bases is a core plugin.
-3. In the view menu, switch the layout to **Crisp Base Board / Calendar / Timeline / Relations / Gallery**.
+3. In the view menu, switch the layout to **Crisp Base Grid / Board / Calendar / Timeline / Relations / Gallery**.
 4. Configure per-view options in the view settings (grouping property, date properties, column order, …).
 
 ### Writing a base file by hand
