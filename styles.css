@@ -231,7 +231,7 @@
 	border-radius: 999px;
 	background: var(--background-modifier-hover);
 	color: var(--text-muted);
-	font-size: 10.5px;
+	font-size: 11px;
 	font-weight: 600;
 	display: inline-flex;
 	align-items: center;
@@ -977,7 +977,7 @@ body.theme-dark .lb-card {
 .cc-tl-day {
 	flex-shrink: 0;
 	text-align: center;
-	font-size: 9px;
+	font-size: 11px;
 	color: var(--text-faint);
 	border-left: 1px solid var(--background-modifier-border);
 	padding: 2px 0;
