@@ -4,6 +4,11 @@
 
 ![Screenshot](assets/screenshot.png)
 
+## 0.8.0
+
+- 表格和看板支持只读本地 JSON。在 `.base` 的对应视图中用 `json.source` 指定库内 JSON 路径，可用 `json.group` 指定分组和筛选字段、`json.sort` 指定降序字段。数据为扁平对象数组，长 ID 用字符串保存。使用视图内的搜索和筛选；原生 Bases 的文件计数、筛选和排序不作用于 JSON 记录。
+- 优化使用体验。
+
 ## 0.7.4
 
 - 看板列计数和时间线日期的字号调到 11px，更易读。
